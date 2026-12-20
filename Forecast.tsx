@@ -116,10 +116,7 @@ export function OfficialWeather({ today }: { today: string }) {
     <div className="card official">
       <div>
         <b>MetService 官方预报</b>
-        <p>
-          Thames
-          三日预报从今天起算，不随出行日期切换。页面打开期间，联网时每小时重新加载。
-        </p>
+        <p>Thames 三日预报从今天起算。页面打开期间，联网时每小时重新加载。</p>
         <p>
           出发前请核对 Waihī Beach 风浪及沿岸预警。附近预报点与 Homunga Bay
           现场可能有差异。

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import assert from "node:assert";
 const b = await chromium.launch({ channel: "chrome" });
@@ -18,7 +19,7 @@ for (const width of [375, 390, 430, 768, 1440]) {
 }
 const summary = p.locator(".forecast");
 const first = await summary.innerText();
-assert.match(first, /MetService · 12\/24/);
+assert.match(first, /MetService · 12\/25/);
 assert.match(first, /NZDT/);
 assert.match(first, /Waihī Beach/);
 const links = await p
@@ -34,14 +35,36 @@ assert.match(
   await widget.getAttribute("src"),
   /^https:\/\/services\.metservice\.com\/weather-widget\/widget.*loc=thames/,
 );
-await p.locator("#s2 .tabs button").last().click();
-assert.match(await summary.innerText(), /MetService · 12\/25/);
-if (first.includes("手动整理")) {
-  assert.match(first, /24 km\/h/);
-  assert.match(await summary.innerText(), /13 km\/h/);
-}
-assert.match(await p.locator("#s3").innerText(), /14:32/);
-console.log(await p.locator(".count").innerText());
+assert.equal(await p.locator(".tabs").count(), 0);
+assert.doesNotMatch(
+  await p.locator("body").innerText(),
+  /12月24日|备选|暂定|推荐|13:35/,
+);
+assert.match(await p.locator(".meta").innerText(), /2026\.12\.25 · FRIDAY/);
+assert.match(await p.locator("#s2").innerText(), /12:30–14:30/);
+assert.deepEqual(await p.locator("#s3 time").allTextContents(), [
+  "09:30",
+  "11:30",
+  "11:45",
+  "12:30–12:45",
+  "12:45",
+  "13:15",
+  "14:32",
+  "15:15",
+  "15:30",
+  "16:45",
+  "17:00",
+  "19:00–19:30",
+]);
+if (first.includes("手动整理")) assert.match(first, /13 km\/h/);
+const downloading = p.waitForEvent("download");
+await p.getByText("添加到日历").click();
+const file = await downloading;
+assert.equal(file.suggestedFilename(), "2026-12-25.ics");
+const calendar = await readFile(await file.path(), "utf8");
+assert.match(calendar, /DTSTART:20261224T203000Z/);
+assert.match(calendar, /DTEND:20261225T063000Z/);
+assert.match(calendar, /11:30 停车集合 · 14:32 低潮/);
 await p.locator("details label").first().click();
 await p.context().setOffline(true);
 await p.reload({ waitUntil: "domcontentloaded", timeout: 8000 });
@@ -53,7 +76,10 @@ assert.match(await p.locator(".official").innerText(), /当前离线/);
 await p.clock.setFixedTime(new Date("2026-12-22T08:00:00Z"));
 if (first.includes("手动整理"))
   await summary.getByText(/可能已过期/).waitFor({ timeout: 3000 });
-await p.clock.setFixedTime(new Date("2026-12-24T11:01:00Z"));
+await p.clock.setFixedTime(new Date("2026-12-25T00:01:00+13:00"));
+await p.getByText("今天出发").waitFor({ timeout: 3000 });
+await p.clock.setFixedTime(new Date("2026-12-26T00:01:00+13:00"));
+await p.getByText("本次旅程已结束").waitFor({ timeout: 3000 });
 await summary.getByText(/历史预报/).waitFor({ timeout: 3000 });
 assert.deepEqual(errors, []);
 console.log("offline, dates and forecast status ok");

@@ -206,22 +206,6 @@ h2 {
 .card:hover {
   box-shadow: 0 10px 36px #1230470e;
 }
-.tabs {
-  display: inline-flex;
-  background: #e8f0f3;
-  padding: 4px;
-  border-radius: 15px;
-}
-.tabs button {
-  padding: 10px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  color: #526878;
-}
-.tabs [aria-pressed="true"] {
-  background: var(--sea);
-  color: white;
-}
 p {
   font-size: 15px;
   color: #64748b;
@@ -410,15 +394,6 @@ output {
   }
   .card {
     padding: 18px;
-  }
-  .tabs {
-    width: 100%;
-  }
-  .tabs button {
-    width: 50%;
-    padding: 10px 0;
-    justify-content: center;
-    font-size: 13px;
   }
   h3 {
     font-size: 18px;

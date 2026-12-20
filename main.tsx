@@ -161,8 +161,7 @@ function Tide({ d }: { d: (typeof t.days)[number] }) {
   );
 }
 function App() {
-  const [i, select] = useState(0),
-    [now, tick] = useState(Date.now),
+  const [now, tick] = useState(Date.now),
     [solid, setSolid] = useState(false),
     [active, mark] = useState(0),
     [toast, msg] = useState("");
@@ -188,15 +187,9 @@ function App() {
       window.removeEventListener("scroll", check);
     };
   }, []);
-  const d = t.days[i],
-    date = d.date,
-    low = d.重点关注低潮;
-  const events = t.events.map(([time, ...rest], j) => [
-    j === 6
-      ? low
-      : time.replace(/\d+(?=:)/g, (h) => String(+h + d.shift).padStart(2, "0")),
-    ...rest,
-  ]);
+  const [d] = t.days;
+  const { date, 重点关注低潮: low } = d;
+  const { events } = t;
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: t.zone }).format(
     now,
   );
@@ -208,7 +201,7 @@ function App() {
       weekday ? "en-US" : "zh-CN",
       weekday
         ? { weekday: "long", timeZone: t.zone }
-        : { month: "long", day: "numeric", weekday: "short", timeZone: t.zone },
+        : { month: "long", day: "numeric", weekday: "long", timeZone: t.zone },
     );
   function calendar() {
     const utc = (v: string) =>
@@ -267,15 +260,6 @@ function App() {
       }
     await copy(location.href);
   }
-  const tabs = (
-    <div className="tabs">
-      {t.days.map((v, j) => (
-        <button key={j} aria-pressed={j === i} onClick={() => select(j)}>
-          {format(v.date)} · {j ? "备选" : "推荐"}
-        </button>
-      ))}
-    </div>
-  );
   const heading = (en: string, cn: string) => (
     <>
       <small>{en}</small>
@@ -363,13 +347,9 @@ function App() {
       </section>
       <main className="wrap">
         <section>
-          <div className="flex flex-wrap gap-4 justify-between items-center">
-            <div>{heading("Trip overview", "出行概览")}</div>
-            {tabs}
-          </div>
+          {heading("Trip overview", "出行概览")}
           <p>
-            {date.slice(0, 4)} 年 · {format(date)}（暂定） · 新西兰当地时间 ·{" "}
-            {t.people}
+            {date.slice(0, 4)}年{format(date)} · 新西兰当地时间 · {t.people}
           </p>
           <div className="card grid sm:grid-cols-2 lg:grid-cols-4 gap-7 my-6">
             {[Car, MapPin, Footprints, Clock].map((Icon, j) => (
@@ -439,7 +419,6 @@ function App() {
         </section>
         <section id="s2">
           {heading("Weather & tides", "天气与潮汐")}
-          {tabs}
           <div className="grid lg:grid-cols-[2fr_3fr] gap-5 mt-6">
             <Forecast day={d} now={now} today={today} />
             <div className="card">
@@ -459,8 +438,7 @@ function App() {
         </section>
         <section id="s3">
           {heading("Itinerary", "当日行程")}
-          {tabs}
-          <p>所有时间均为计划时间，可根据现场情况调整。</p>
+          <p>{format(date)} · 新西兰当地时间，可根据现场情况调整。</p>
           <div className="card mt-6">
             {events.map(([time, title, body], j) => {
               const Icon = [
