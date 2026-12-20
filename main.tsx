@@ -18,7 +18,7 @@ import {
   Footprints,
   Sun,
   Leaf,
-  Baby,
+  Music,
   Tent,
   Fish,
   Home,
@@ -511,7 +511,7 @@ function App() {
                 Waves,
                 Leaf,
                 Route,
-                Baby,
+                Music,
                 Tent,
                 Fish,
               ][j];
