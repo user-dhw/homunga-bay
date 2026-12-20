@@ -1,8 +1,9 @@
 import { chromium } from "playwright";
 import assert from "node:assert";
 const b = await chromium.launch({ channel: "chrome" });
-const p = await b.newPage();
-p.on("pageerror", console.error);
+const p = await b.newPage({ timezoneId: "America/Los_Angeles" });
+const errors = [];
+p.on("pageerror", (e) => errors.push(e.message));
 p.on("requestfailed", (r) => console.log(r.url(), r.failure()));
 p.on("console", (m) => console.log(m.text().slice(0, 120)));
 await p.goto(process.argv[2] || "http://localhost:4173/homunga-bay/");
@@ -10,28 +11,50 @@ await p.waitForSelector("h1");
 await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 for (const width of [375, 390, 430, 768, 1440]) {
   await p.setViewportSize({ width, height: 850 });
-  console.log(
-    width,
-    await p.evaluate(() => document.documentElement.scrollWidth),
-  );
+  const actual = await p.evaluate(() => document.documentElement.scrollWidth);
+  assert.equal(actual, width);
+  console.log(width, "no overflow");
   if (width === 375) await p.screenshot({ path: "/tmp/mobile.jpg" });
 }
-await p.locator(".tabs button").nth(1).click();
+const summary = p.locator(".forecast");
+const first = await summary.innerText();
+assert.match(first, /MetService · 12\/24/);
+assert.match(first, /NZDT/);
+assert.match(first, /Waihī Beach/);
+const links = await p
+  .locator(".sources a")
+  .evaluateAll((nodes) => nodes.map((n) => n.href));
+assert.equal(links.length, 3);
+assert(
+  links.every((url) => new URL(url).origin === "https://www.metservice.com"),
+);
+assert(links.some((url) => url.endsWith("/surf/locations/waihi-beach")));
+const widget = p.locator("#widget-iframe");
+assert.match(
+  await widget.getAttribute("src"),
+  /^https:\/\/services\.metservice\.com\/weather-widget\/widget.*loc=thames/,
+);
+await p.locator("#s2 .tabs button").last().click();
+assert.match(await summary.innerText(), /MetService · 12\/25/);
+if (first.includes("手动整理")) {
+  assert.match(first, /24 km\/h/);
+  assert.match(await summary.innerText(), /13 km\/h/);
+}
 assert.match(await p.locator("#s3").innerText(), /14:32/);
 console.log(await p.locator(".count").innerText());
 await p.locator("details label").first().click();
-console.log(
-  await p.evaluate(async () => [
-    navigator.serviceWorker.controller?.scriptURL,
-    (await (await caches.open((await caches.keys())[0])).keys()).map(
-      (x) => x.url,
-    ),
-    getComputedStyle(document.querySelector("#s0")).backgroundImage,
-  ]),
-);
 await p.context().setOffline(true);
 await p.reload({ waitUntil: "domcontentloaded", timeout: 8000 });
 await p.waitForSelector("h1", { timeout: 5000 });
 assert(await p.locator("details input").first().isChecked());
-console.log("offline ok");
+assert.equal(await summary.innerText(), first);
+assert.equal(await widget.count(), 0);
+assert.match(await p.locator(".official").innerText(), /当前离线/);
+await p.clock.setFixedTime(new Date("2026-12-22T08:00:00Z"));
+if (first.includes("手动整理"))
+  await summary.getByText(/可能已过期/).waitFor({ timeout: 3000 });
+await p.clock.setFixedTime(new Date("2026-12-24T11:01:00Z"));
+await summary.getByText(/历史预报/).waitFor({ timeout: 3000 });
+assert.deepEqual(errors, []);
+console.log("offline, dates and forecast status ok");
 await b.close();

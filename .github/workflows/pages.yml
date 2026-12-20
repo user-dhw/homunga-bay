@@ -2,12 +2,20 @@ name: Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    # UTC. Only during the trip week and only with licensed public display enabled.
+    - cron: "17 5,11,17,23 19-25 12 *"
 permissions:
   contents: read
   pages: write
   id-token: write
+concurrency:
+  group: homunga-pages
+  cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name != 'schedule' || vars.METOCEAN_PUBLIC_FORECAST == 'true'
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
@@ -15,9 +23,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm run build
+      - run: node --test scripts/forecast.test.mjs
+      - name: Request licensed point forecast
+        id: forecast
+        if: vars.METOCEAN_PUBLIC_FORECAST == 'true'
+        env:
+          METOCEAN_API_KEY: ${{ secrets.METOCEAN_API_KEY }}
+          METOCEAN_ATTRIBUTION: ${{ vars.METOCEAN_ATTRIBUTION }}
+        run: node scripts/forecast.mjs
+      - if: github.event_name != 'schedule' || steps.forecast.outputs.outside != 'true'
+        run: npm ci && npm run build
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'schedule' || steps.forecast.outputs.outside != 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.forecast.outputs.outside != 'true'
         with:
           path: dist
       - uses: actions/deploy-pages@v4
+        if: github.event_name != 'schedule' || steps.forecast.outputs.outside != 'true'

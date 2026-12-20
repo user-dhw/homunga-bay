@@ -14,10 +14,6 @@
       "https://planmywalk.nz/tracks/homunga-bay-from-ngatitangata-road/alerts"
     ],
     [
-      "天气预报",
-      "https://www.weatherwatch.co.nz/forecasts/Waihi"
-    ],
-    [
       "新西兰渔业规定",
       "https://www.mpi.govt.nz/fishing-aquaculture/recreational-fishing/nz-fishing-rules-app"
     ],
@@ -203,23 +199,9 @@
       "预计抵达 Hamilton"
     ]
   ],
-  "updated": "2026.12.20",
   "zone": "Pacific/Auckland",
   "days": [
     {
-      "天气": "多云",
-      "气温": "16–23°C",
-      "降雨概率": "10%",
-      "中午风速": "17 km/h",
-      "下午风速": "15 km/h",
-      "下午阵风": "19 km/h",
-      "风向": "西风",
-      "参考海浪": "0.7–0.8m",
-      "涌浪高度": "0.4m",
-      "涌浪周期": "9.4–9.6秒",
-      "海水温度": "18°C",
-      "日出": "05:52",
-      "日落": "20:37",
       "建议赶海时间": "11:45–13:35",
       "重点关注低潮": "13:35",
       "date": "2026-12-24",
@@ -241,22 +223,18 @@
           "19:41",
           "2.1"
         ]
-      ]
+      ],
+      "brief": {
+        "date": "2026-12-24",
+        "updatedAt": "2026-12-20T18:13+13:00",
+        "issuedAt": "2026-12-20T10:34:00+13:00",
+        "weather": "晴间多云，上午起吹西风。",
+        "temperatures": "15–25°C",
+        "waves": "10:00 和 16:00 的参考浪高均约 0.5 米。",
+        "gustKmh": 24
+      }
     },
     {
-      "天气": "晴间多云",
-      "气温": "16–24°C",
-      "降雨概率": "20%",
-      "中午风速": "26 km/h",
-      "下午风速": "29 km/h",
-      "下午阵风": "35 km/h",
-      "风向": "西南偏西风",
-      "参考海浪": "0.5–0.6m",
-      "涌浪高度": "0.4m",
-      "涌浪周期": "10秒",
-      "海水温度": "18°C",
-      "日出": "05:53",
-      "日落": "20:38",
       "建议赶海时间": "12:30–14:30",
       "重点关注低潮": "14:32",
       "date": "2026-12-25",
@@ -278,7 +256,16 @@
           "20:39",
           "2.1"
         ]
-      ]
+      ],
+      "brief": {
+        "date": "2026-12-25",
+        "updatedAt": "2026-12-20T18:13+13:00",
+        "issuedAt": "2026-12-20T07:34:00+13:00",
+        "weather": "晴间多云，吹西风。",
+        "temperatures": "15–25°C",
+        "waves": "10:00 和 16:00 的参考浪高均约 0.5 米。",
+        "gustKmh": 13
+      }
     }
   ],
   "distance": "徒步单程约 2 公里",
@@ -286,5 +273,16 @@
   "down": "下山 45–60 分钟",
   "up": "上山预留 60–75 分钟",
   "offset": "+13:00",
-  "people": "约14人"
+  "people": "约14人",
+  "tidesChecked": "2026.12.20",
+  "metservice": {
+    "land": "https://www.metservice.com/rural/regions/coromandel/locations/waihi/7-days",
+    "surf": "https://www.metservice.com/marine/regions/bay-of-plenty/surf/locations/waihi-beach",
+    "marine": "https://www.metservice.com/marine/recreational/locations/coromandel",
+    "widget": "https://services.metservice.com/weather-widget/widget?params=white|medium|portrait|days-3|modern&loc=thames&type=rural",
+    "offshore": {
+      "lat": -37.4,
+      "lon": 175.96
+    }
+  }
 }

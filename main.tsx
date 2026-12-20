@@ -15,8 +15,6 @@ import {
   CalendarDays,
   MapPin,
   Copy,
-  Cloud,
-  CloudSun,
   Footprints,
   Sun,
   Leaf,
@@ -31,6 +29,7 @@ import {
   Route,
 } from "lucide-react";
 import t from "./trip.json";
+import { Forecast, OfficialWeather } from "./Forecast";
 import "./style.css";
 const nav = ["首页", "地点", "天气", "行程", "清单", "提醒"];
 const groups = t.groups as [string, string[], string][];
@@ -441,33 +440,19 @@ function App() {
         <section id="s2">
           {heading("Weather & tides", "天气与潮汐")}
           {tabs}
-          <p>Waihi Beach 附近参考预报 · 静态更新于 {t.updated}</p>
           <div className="grid lg:grid-cols-[2fr_3fr] gap-5 mt-6">
-            <div className="card sky">
-              <h3>
-                {i ? <CloudSun /> : <Cloud />}
-                {d.天气}　{d.气温}
-              </h3>
-              <div className="grid grid-cols-2 gap-4">
-                {Object.entries(d)
-                  .slice(2, 13)
-                  .map(([k, v]) => (
-                    <div key={k}>
-                      <p>{k}</p>
-                      {String(v)}
-                    </div>
-                  ))}
-              </div>
-            </div>
-            <div className="card self-start">
+            <Forecast day={d} now={now} today={today} />
+            <div className="card">
               <h3>
                 日间最低潮　{low} · {d.tides[2][1]}m
               </h3>
               <b>建议赶海　{d.建议赶海时间}</b>
               <Tide d={d} />
-              <p>附近预测点 · 四点插值示意 · 浅青色为建议赶海时段</p>
+              <p>行程资料提供的附近潮汐预测 · {t.tidesChecked} 查询</p>
+              <p>四点插值示意 · 浅青色为建议赶海时段</p>
             </div>
           </div>
+          <OfficialWeather today={today} />
           <aside>
             天气及海况可能发生变化，请以出发前最新预报和现场实际情况为准。
           </aside>
@@ -547,6 +532,14 @@ function App() {
                 <ArrowUpRight />
               </a>
             ))}
+            <a href={t.metservice.land}>
+              MetService 天气
+              <ArrowUpRight />
+            </a>
+            <a href={t.metservice.surf}>
+              MetService 海浪
+              <ArrowUpRight />
+            </a>
             <a href="tel:111">紧急电话 111</a>
           </div>
         </section>
