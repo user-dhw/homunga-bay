@@ -42,14 +42,14 @@ assert.doesNotMatch(
 );
 assert.match(
   await p.locator(".meta").innerText(),
-  /2026\.12\.25 · FRIDAY · 08:30 出发/,
+  /2026\.12\.25 · FRIDAY · 09:00 出发/,
 );
 assert.match(await p.locator("#s2").innerText(), /12:30–14:30/);
 assert.deepEqual(await p.locator("#s3 time").allTextContents(), [
-  "08:30",
-  "10:00",
+  "09:00",
   "10:30",
-  "11:15–11:30",
+  "10:45",
+  "11:30–11:45",
   "11:45–12:30",
   "12:30–14:30",
   "14:32",
@@ -75,9 +75,9 @@ await p.getByText("添加到日历").click();
 const file = await downloading;
 assert.equal(file.suggestedFilename(), "2026-12-25.ics");
 const calendar = await readFile(await file.path(), "utf8");
-assert.match(calendar, /DTSTART:20261224T193000Z/);
+assert.match(calendar, /DTSTART:20261224T200000Z/);
 assert.match(calendar, /DTEND:20261225T050000Z/);
-assert.match(calendar, /10:00 停车集合 · 14:32 低潮/);
+assert.match(calendar, /10:30 停车集合 · 14:32 低潮/);
 await p.locator("details label").first().click();
 await p.context().setOffline(true);
 await p.reload({ waitUntil: "domcontentloaded", timeout: 8000 });
@@ -89,7 +89,7 @@ assert.match(await p.locator(".official").innerText(), /当前离线/);
 await p.clock.setFixedTime(new Date("2026-12-23T08:00:00Z"));
 if (first.includes("手动整理"))
   await summary.getByText(/可能已过期/).waitFor({ timeout: 3000 });
-await p.clock.setFixedTime(new Date("2026-12-24T08:30:00+13:00"));
+await p.clock.setFixedTime(new Date("2026-12-24T09:00:00+13:00"));
 await p.waitForFunction(
   () =>
     Array.from(
