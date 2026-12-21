@@ -31,6 +31,15 @@ import {
 import t from "./trip.json";
 import { Forecast, OfficialWeather } from "./Forecast";
 import "./style.css";
+const directions =
+  "https://www.google.com/maps/dir/?" +
+  new URLSearchParams({
+    api: "1",
+    destination: t.park,
+    destination_place_id: t.parkPlaceId,
+    travelmode: "driving",
+    dir_action: "navigate",
+  });
 const nav = ["首页", "地点", "天气", "行程", "清单", "提醒"];
 const groups = t.groups as [string, string[], string][];
 const items = groups.flatMap(([_, a]) => a);
@@ -325,7 +334,7 @@ function App() {
               查看行程
               <ArrowDown />
             </a>
-            <a className="btn glass" href={t.maps}>
+            <a className="btn glass" href={directions}>
               <Navigation />
               一键导航
             </a>
@@ -382,7 +391,7 @@ function App() {
               <b>{t.park}</b>
               <p>{t.address}</p>
               <div className="flex flex-wrap gap-4 my-5">
-                <a className="btn" href={t.maps}>
+                <a className="btn" href={directions}>
                   <Navigation />
                   Google Maps 导航
                 </a>
@@ -404,12 +413,12 @@ function App() {
               ))}
             </div>
             <iframe
-              title="停车场地图"
+              title={t.park + " 地图"}
               loading="lazy"
               src={
                 "https://maps.google.com/maps?q=" +
-                encodeURIComponent(t.address) +
-                "&z=14&output=embed"
+                encodeURIComponent(t.park) +
+                "&z=16&output=embed"
               }
             />
           </div>
@@ -470,6 +479,14 @@ function App() {
                   <Icon />
                   <div>
                     <b>{title}</b>
+                    {j === 1 && (
+                      <div>
+                        <a href={directions}>
+                          {t.park}
+                          <ArrowUpRight />
+                        </a>
+                      </div>
+                    )}
                     <p>{body}</p>
                   </div>
                 </motion.div>

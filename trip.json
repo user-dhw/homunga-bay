@@ -3,7 +3,7 @@
   "bay": "Homunga Bay",
   "park": "Homunga Bay Track carpark",
   "address": "268 Ngatitangata Road, Waihi 3681, New Zealand",
-  "maps": "https://www.google.com/maps/search/?api=1&query=Homunga+Bay+Track+carpark&query_place_id=ChIJZeJ-C76NbW0RMUco48YqYkE",
+  "parkPlaceId": "ChIJZeJ-C76NbW0RMUco48YqYkE",
   "links": [
     [
       "DOC 步道信息",
@@ -151,7 +151,7 @@
     [
       "10:30",
       "停车场集合",
-      "在 Homunga Bay Track 停车场碰面，等大家到齐，整理背包。"
+      "到齐后整理背包，准备下山。"
     ],
     [
       "10:45",

@@ -17,6 +17,28 @@ for (const width of [375, 390, 430, 768, 1440]) {
   console.log(width, "no overflow");
   if (width === 375) await p.screenshot({ path: "/tmp/mobile.jpg" });
 }
+const park = "Homunga Bay Track carpark";
+const mapLinks = await p
+  .locator('a[href^="https://www.google.com/maps/"]')
+  .evaluateAll((links) => links.map((a) => a.href));
+assert.equal(mapLinks.length, 3);
+for (const href of mapLinks) {
+  const url = new URL(href);
+  assert.equal(url.pathname, "/maps/dir/");
+  assert.equal(url.searchParams.get("destination"), park);
+  assert.equal(
+    url.searchParams.get("destination_place_id"),
+    "ChIJZeJ-C76NbW0RMUco48YqYkE",
+  );
+  assert.equal(url.searchParams.get("travelmode"), "driving");
+  assert.equal(url.searchParams.get("dir_action"), "navigate");
+}
+const mapPreview = new URL(await p.locator("#s1 iframe").getAttribute("src"));
+assert.equal(mapPreview.searchParams.get("q"), park);
+assert.equal(
+  await p.locator("#s3 .event").nth(1).locator("a").innerText(),
+  park,
+);
 const summary = p.locator(".forecast");
 const first = await summary.innerText();
 assert.match(first, /MetService · 12\/25/);
@@ -75,6 +97,7 @@ await p.getByText("添加到日历").click();
 const file = await downloading;
 assert.equal(file.suggestedFilename(), "2026-12-25.ics");
 const calendar = await readFile(await file.path(), "utf8");
+assert(calendar.includes("LOCATION:" + park));
 assert.match(calendar, /DTSTART:20261224T200000Z/);
 assert.match(calendar, /DTEND:20261225T050000Z/);
 assert.match(calendar, /10:30 停车集合 · 14:32 低潮/);
