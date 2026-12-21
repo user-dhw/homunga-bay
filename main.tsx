@@ -297,7 +297,7 @@ function App() {
           className="wrap"
         >
           <small>HOMUNGA BAY　 /　 A DAY BY THE OCEAN</small>
-          <h1>一起去赶海</h1>
+          <h1>圣诞去海边</h1>
           <div className="subtitle">
             吹海风，听海浪，享受属于我们的夏日时光。
           </div>
