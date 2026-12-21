@@ -304,7 +304,8 @@ function App() {
           <div className="meta">
             <span>
               <CalendarDays />
-              {date.replaceAll("-", ".")} · {format(date, true).toUpperCase()}
+              {date.replaceAll("-", ".")} · {format(date, true).toUpperCase()} ·{" "}
+              {events[0][0]} 出发
             </span>
             <span>
               <MapPin />
@@ -312,10 +313,10 @@ function App() {
             </span>
           </div>
           <div className="tags">
-            {[Users, Car, Backpack, Utensils].map((Icon, j) => (
+            {[Car, Backpack, Utensils].map((Icon, j) => (
               <span key={j}>
                 <Icon />
-                {[t.people + "同行", "当天往返", "轻装徒步", "海边野餐"][j]}
+                {["当天往返", "轻装徒步", "海边野餐"][j]}
               </span>
             ))}
           </div>
@@ -349,7 +350,7 @@ function App() {
         <section>
           {heading("Trip overview", "出行概览")}
           <p>
-            {date.slice(0, 4)}年{format(date)} · 新西兰当地时间 · {t.people}
+            {date.slice(0, 4)}年{format(date)} · 新西兰当地时间
           </p>
           <div className="card grid sm:grid-cols-2 lg:grid-cols-4 gap-7 my-6">
             {[Car, MapPin, Footprints, Clock].map((Icon, j) => (
@@ -391,8 +392,8 @@ function App() {
                 </button>
               </div>
               {[
-                t.city + " 自驾出发",
-                t.park + " 停车集合",
+                events[0][0] + " " + t.city + " 自驾出发",
+                events[1][0] + " " + t.park + " 停车集合",
                 "沿牧场标记步道下山",
                 t.bay + " 海滩",
                 "原路返回停车场",
@@ -438,7 +439,9 @@ function App() {
         </section>
         <section id="s3">
           {heading("Itinerary", "当日行程")}
-          <p>{format(date)} · 新西兰当地时间，可根据现场情况调整。</p>
+          <p>
+            {format(date)} · 新西兰当地时间。{t.beachPlan}
+          </p>
           <div className="card mt-6">
             {events.map(([time, title, body], j) => {
               const Icon = [

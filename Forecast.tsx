@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CloudSun, Waves, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Sun, Waves, RefreshCw } from "lucide-react";
 import t from "./trip.json";
 
 type Day = (typeof t.days)[number];
@@ -61,7 +61,7 @@ export function Forecast({
       ) : brief.date === day.date ? (
         <>
           <h3>
-            <CloudSun /> {brief.temperatures} <span>Thames 参考气温</span>
+            <Sun /> {brief.temperatures} <span>Thames 参考气温</span>
           </h3>
           <p>Coromandel 地区{brief.weather}</p>
           <p className="fine">区域预报发布于 {localTime(brief.issuedAt)}</p>
